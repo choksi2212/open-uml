@@ -139,8 +139,72 @@ jobs:
           path: build/*.dmg
           retention-days: 30
 
+  build-linux:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    needs: [lint-test]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Fetch Linux JRE (Temurin 25, x64)
+        run: |
+          set -eu
+          mkdir -p app/plantuml/jre-linux
+          curl -sSL -o /tmp/jre-linux.tar.gz \
+            "https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jre/hotspot/normal/eclipse"
+          tar -xzf /tmp/jre-linux.tar.gz -C /tmp
+          JRE_DIR=$(ls -d /tmp/jdk*-jre | head -n 1)
+          rsync -a "$JRE_DIR/" app/plantuml/jre-linux/
+          chmod +x app/plantuml/jre-linux/bin/java
+          app/plantuml/jre-linux/bin/java -version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build
+
+      - name: Build Debian/Ubuntu package (.deb)
+        run: npm run dist:linux
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify the .deb carries a Linux ELF JRE
+        run: |
+          set -eu
+          DEB=$(ls build/*.deb | head -n 1)
+          dpkg-deb --info "$DEB"
+          rm -rf /tmp/deb-check
+          dpkg-deb -x "$DEB" /tmp/deb-check
+          JAVA="/tmp/deb-check/opt/Open UML/resources/plantuml/jre-linux/bin/java"
+          if [ ! -f "$JAVA" ]; then
+            echo "::error::Linux JRE missing from the .deb"; exit 1
+          fi
+          FILE_KIND=$(file -b "$JAVA")
+          echo "java binary: $FILE_KIND"
+          if ! echo "$FILE_KIND" | grep -q "ELF"; then
+            echo "::error::.deb does not contain an ELF java binary - aborting the release"
+            exit 1
+          fi
+          rm -rf /tmp/deb-check
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-installer
+          path: build/*.deb
+          retention-days: 30
+
   create-release:
-    needs: [build-windows, build-macos]
+    needs: [build-windows, build-macos, build-linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -184,6 +248,12 @@ jobs:
           name: macos-installer
           path: ./artifacts/macos
 
+      - name: Download Linux artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-installer
+          path: ./artifacts/linux
+
       - name: Create Release
         uses: softprops/action-gh-release@v1
         env:
@@ -198,6 +268,7 @@ jobs:
             
             - 🪟 **Windows**: Download `OpenUML-Setup-${{ steps.get_version.outputs.version }}.exe` below
             - 🍎 **macOS**: Download `OpenUML-${{ steps.get_version.outputs.version }}.dmg` below
+            - 🐧 **Linux (Debian / Ubuntu, amd64)**: Download `OpenUML-${{ steps.get_version.outputs.version }}-amd64.deb` below
             
             ## 🚀 Installation
             
@@ -211,8 +282,14 @@ jobs:
             2. Drag Open UML to Applications
             3. Launch from Applications or Spotlight
             4. If macOS says the app is from an unidentified developer: right-click Open UML in Applications and choose **Open** (the app is ad-hoc signed; this is the normal unsigned-app flow)
+            
+            ### Linux (Debian / Ubuntu)
+            1. Download `OpenUML-${{ steps.get_version.outputs.version }}-amd64.deb`
+            2. Install with `sudo apt install ./OpenUML-${{ steps.get_version.outputs.version }}-amd64.deb`
+            3. Launch **Open UML** from your application menu or run `open-uml` in a terminal
           files: |
             artifacts/windows/*.exe
             artifacts/macos/*.dmg
+            artifacts/linux/*.deb
           draft: false
           prerelease: ${{ contains(steps.get_version.outputs.version, 'beta') || contains(steps.get_version.outputs.version, 'alpha') }}

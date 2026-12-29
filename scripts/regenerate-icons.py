@@ -10,6 +10,8 @@ refresh). Uses Pillow only - no ImageMagick required.
 Outputs (all into app/assets/):
   icon.ico         - Windows installer icon (multi-size)
   icon.icns        - macOS DMG icon
+  icon.png         - Linux BrowserWindow icon (1024x1024)
+  icons/*.png      - Linux .deb hicolor icons (16..1024)
   _monogram-light.png / _monogram-dark.png - topbar icon, themed
   social-avatar.png - GitHub/Twitter avatar
   favicon.svg     - copied to public/ for the dev server / browser tab
@@ -61,9 +63,19 @@ def main() -> None:
     PUBLIC.mkdir(parents=True, exist_ok=True)
 
     print("Regenerating app icons from logo-family masters...")
-    # Windows + macOS app icons derive from the light-theme master.
-    gen_ico(LOGOS / "png" / "light" / "app-icon-1024.png", ASSETS / "icon.ico")
-    gen_icns(LOGOS / "png" / "light" / "app-icon-1024.png", ASSETS / "icon.icns")
+    # Windows, macOS, and Linux app icons derive from the light-theme master.
+    src_icon = LOGOS / "png" / "light" / "app-icon-1024.png"
+    gen_ico(src_icon, ASSETS / "icon.ico")
+    gen_icns(src_icon, ASSETS / "icon.icns")
+    copy(src_icon, ASSETS / "icon.png")
+    icons_dir = ASSETS / "icons"
+    icons_dir.mkdir(parents=True, exist_ok=True)
+    img = Image.open(src_icon).convert("RGBA")
+    for size in (16, 32, 48, 64, 128, 256, 512, 1024):
+        out = icons_dir / f"{size}x{size}.png"
+        resized = img if size == 1024 else img.resize((size, size), Image.LANCZOS)
+        resized.save(out, format="PNG")
+        print(f"  {out.relative_to(REPO)} ({out.stat().st_size // 1024} KB)")
 
     # TopBar full lockup - mark + "Open UML" in a horizontal layout
     # (logo-then-text, not mark-as-O). SVG stays sharp at any size.

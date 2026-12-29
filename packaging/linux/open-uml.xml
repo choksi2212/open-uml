@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="text/x-plantuml">
+    <comment>PlantUML Diagram</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.puml"/>
+    <glob pattern="*.plantuml"/>
+    <glob pattern="*.iuml"/>
+    <glob pattern="*.pu"/>
+    <icon name="open-uml"/>
+  </mime-type>
+</mime-info>

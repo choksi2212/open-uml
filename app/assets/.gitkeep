@@ -1,6 +1,7 @@
 # Place application icons here:
 # - icon.ico (Windows icon, 256x256 or larger)
 # - icon.icns (macOS icon)
+# - icon.png (Linux desktop / .deb icon, 1024x1024)
 #
 # You can generate these from a PNG using tools like:
 # - https://convertio.co/png-ico/

@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Debian/Ubuntu (`.deb`, `amd64`) support.** Added Linux JRE resolution (`jre-linux`) in the main process, Linux window icon (`app/assets/icon.png`), `electron-builder` `.deb` configuration with `.puml`/`.plantuml`/`.iuml`/`.pu` MIME associations, and a `build-linux` CI job in `.github/workflows/release.yml` that fetches Temurin 25 Linux x64 JRE and verifies the packaged `bin/java` is an ELF binary.
+- **`dist:linux` npm script** for building the `.deb` locally.
+- **Disabled `electron-updater` on Linux `.deb` builds** so Linux uses the manual `Help → Check for Updates` GitHub Releases flow instead.
+
 ## [2.0.0] - 2026-10-02
 
 This is a substantial polish and architecture release. The user-visible changes are large enough to warrant a major version bump: a complete design-system overhaul, real-time preview as an inline SVG (selectable, copyable, themable), drag-and-drop + OS-level "Open With" support, an extracted-and-tested parser, and a full release pipeline.

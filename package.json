@@ -3,7 +3,8 @@
   "version": "2.0.0",
   "description": "A completely offline, smooth, modern PlantUML editor with bundled rendering engine",
   "main": "dist-electron/main/index.js",
-  "author": "Open UML",
+  "author": "Open UML <manaschoksiwork@gmail.com>",
+  "homepage": "https://github.com/choksi2212/open-uml",
   "license": "MIT",
   "scripts": {
     "dev": "vite",
@@ -12,6 +13,7 @@
     "electron:dev": "concurrently \"npm run dev\" \"wait-on http://localhost:5173 -t 30000 && electron .\" --kill-others",
     "electron:build": "npm run build && electron-builder",
     "dist": "npm run build && electron-builder",
+    "dist:linux": "npm run build && electron-builder --linux deb",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -132,6 +134,58 @@
           "from": "app/plantuml/jre-mac",
           "to": "plantuml/jre-mac"
         }
+      ]
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "app/assets/icons",
+      "category": "Development",
+      "mimeTypes": [
+        "text/x-plantuml"
+      ],
+      "maintainer": "Open UML <manaschoksiwork@gmail.com>",
+      "synopsis": "Offline PlantUML desktop editor",
+      "description": "An offline, modern PlantUML editor with a bundled Java runtime and rendering engine.",
+      "artifactName": "OpenUML-${version}-${arch}.deb",
+      "executableName": "open-uml",
+      "desktop": {
+        "Name": "Open UML",
+        "Comment": "Offline PlantUML editor with bundled rendering engine",
+        "Categories": "Development;Utility;",
+        "StartupWMClass": "Open UML"
+      },
+      "extraResources": [
+        {
+          "from": "app/plantuml/jre-linux",
+          "to": "plantuml/jre-linux"
+        }
+      ]
+    },
+    "deb": {
+      "packageName": "open-uml",
+      "fpm": [
+        "packaging/linux/open-uml.xml=/usr/share/mime/packages/open-uml.xml"
+      ],
+      "depends": [
+        "libgtk-3-0 | libgtk-3-0t64",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0 | libatspi2.0-0t64",
+        "libuuid1",
+        "libsecret-1-0",
+        "libgbm1",
+        "libasound2 | libasound2t64",
+        "graphviz"
       ]
     }
   }

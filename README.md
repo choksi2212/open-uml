@@ -6,7 +6,7 @@
 
 ![Version](https://img.shields.io/badge/version-2.0.0-0f766e?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-1a1a1a?style=flat-square)
-![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-1a1a1a?style=flat-square)
+![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Debian%2FUbuntu-1a1a1a?style=flat-square)
 ![Offline](https://img.shields.io/badge/offline-yes-0f766e?style=flat-square)
 
 [**Download**](https://github.com/choksi2212/open-uml/releases) · [**Docs**](#-architecture) · [**Changelog**](CHANGELOG.md) · [**Report bug**](https://github.com/choksi2212/open-uml/issues)
@@ -160,7 +160,7 @@ Seven primitives under `app/renderer/components/ui/`: `Button`, `IconButton`, `T
 | Editor | Monaco (`@monaco-editor/react`) with a custom PlantUML language definition |
 | Icons | `lucide-react` |
 | Rendering engine | PlantUML (bundled JAR + `plantuml-pdf` companion) |
-| Runtime | Bundled OpenJDK JRE — Windows JRE on Windows builds, macOS JRE on macOS builds |
+| Runtime | Bundled OpenJDK JRE — Windows JRE on Windows, macOS JRE on macOS, Linux JRE on Debian/Ubuntu builds |
 | Tests | Vitest 2 |
 | Lint | ESLint 8 + `@typescript-eslint` |
 | Packaging | electron-builder 24 |
@@ -231,6 +231,7 @@ Download the latest installer for your platform from the [Releases page](https:/
 |---|---|---|
 | Windows | `OpenUML-Setup-X.Y.Z.exe` | NSIS installer. No SmartScreen warning once code-signed (see `DEPLOY.md`). |
 | macOS | `OpenUML-X.Y.Z.dmg` | Drag to Applications. First launch: right-click → Open if Gatekeeper blocks. |
+| Linux (Debian / Ubuntu, amd64) | `OpenUML-X.Y.Z-amd64.deb` | Install with `sudo apt install ./OpenUML-X.Y.Z-amd64.deb`. |
 
 ### Use
 
@@ -287,6 +288,7 @@ The JRE + PlantUML jars are committed at `app/plantuml/` so there's nothing to f
 | `npm run test:coverage` | Vitest with coverage report |
 | `npm run lint` | ESLint |
 | `npm run dist` | Build installers via electron-builder |
+| `npm run dist:linux` | Build Debian/Ubuntu `.deb` installer |
 | `npm run release` | Build + create GitHub release |
 
 ### Regenerating icons
@@ -301,6 +303,7 @@ Outputs (via Pillow — no ImageMagick needed):
 
 - `app/assets/icon.ico` — Windows multi-size (16/24/32/48/64/128/256)
 - `app/assets/icon.icns` — macOS (1024×1024)
+- `app/assets/icon.png` — Linux desktop / `.deb` icon (1024×1024)
 - `app/assets/_lockup-light.svg` / `_lockup-dark.svg` — TopBar lockup
 - `public/favicon.svg` — Browser favicon
 - `app/assets/social-avatar.png` — GitHub / Twitter avatar
@@ -317,8 +320,9 @@ Outputs land in `build/`:
 
 - `build/OpenUML-Setup-2.0.0.exe` — Windows NSIS
 - `build/OpenUML-2.0.0.dmg` — macOS
+- `build/OpenUML-2.0.0-amd64.deb` — Debian/Ubuntu (amd64)
 
-Each platform packages only its own JRE. The macOS CI job mounts the produced DMG and asserts that `bin/java` is a Mach-O binary — that's the regression guard for the v1.0.1 bug where Windows JRE ended up in the macOS DMG.
+Each platform packages only its own JRE. The macOS CI job mounts the produced DMG and asserts that `bin/java` is a Mach-O binary — that's the regression guard for the v1.0.1 bug where Windows JRE ended up in the macOS DMG. The Linux CI job extracts the `.deb` and asserts that `bin/java` is an ELF binary.
 
 ### Code signing + notarization
 
@@ -326,7 +330,7 @@ See **[DEPLOY.md](DEPLOY.md)** for the actual launch checklist. The short versio
 
 ### Auto-update
 
-Packaged builds use `electron-updater` against the GitHub Releases feed. A new tag on `main` triggers the release workflow, which produces installers, attaches them to a GitHub release, and clients auto-download + prompt to install on quit. Unsigned builds fall back to a manual `Help → Check for Updates` flow.
+Packaged Windows/macOS builds use `electron-updater` against the GitHub Releases feed. On Linux (`.deb`), auto-updater is skipped and `Help → Check for Updates` opens the GitHub Releases page instead. A new tag on `main` triggers the release workflow, which produces installers, attaches them to a GitHub release, and clients auto-download + prompt to install on quit where supported. Unsigned builds fall back to a manual `Help → Check for Updates` flow.
 
 ---
 

@@ -16,12 +16,14 @@ let currentFilePath: string | null = null;
 const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged;
 
 function createWindow() {
+  const windowIcon = process.platform === 'linux' ? join(__dirname, '../../app/assets/icon.png') : undefined;
   mainWindow = new BrowserWindow({
     width: 1400,
     height: 900,
     minWidth: 800,
     minHeight: 600,
     backgroundColor: '#0B1120',
+    ...(windowIcon && existsSync(windowIcon) ? { icon: windowIcon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/preload.js'),
       nodeIntegration: false,
@@ -74,11 +76,17 @@ function getPlantUMLPath(): string {
 }
 
 // The JRE is platform-specific and lives in a per-OS folder (jre-win on
-// Windows, jre-mac on macOS) that the build script populates before
-// electron-builder packs it. v1.0.1 and earlier shipped the Windows JRE
-// inside the macOS DMG, which is why macOS reported the app as damaged.
+// Windows, jre-mac on macOS, jre-linux on Linux) that the build script
+// populates before electron-builder packs it. v1.0.1 and earlier shipped the
+// Windows JRE inside the macOS DMG, which is why macOS reported the app as
+// damaged.
 function getJREDir(): string {
-  const folder = process.platform === 'win32' ? 'jre-win' : 'jre-mac';
+  const folder =
+    process.platform === 'win32'
+      ? 'jre-win'
+      : process.platform === 'darwin'
+        ? 'jre-mac'
+        : 'jre-linux';
   if (isDev) {
     return join(__dirname, '../../app/plantuml', folder);
   }
@@ -551,7 +559,9 @@ ipcMain.handle('check-updates', async () => {
 // ---------------------------------------------------------------------------
 
 async function setupAutoUpdater() {
-  if (!app.isPackaged) return;
+  // .deb installs on Debian/Ubuntu cannot auto-update in-place without an apt
+  // repository; use the manual GitHub Releases check on Linux instead.
+  if (!app.isPackaged || process.platform === 'linux') return;
   try {
     const { autoUpdater } = await import('electron-updater');
     autoUpdater.autoDownload = true;
@@ -622,7 +632,7 @@ app.on('open-file', (event, path) => {
 // forwards its argv. The first element is the executable; the rest may
 // include one or more file paths.
 app.on('second-instance', (_event, argv) => {
-  const filePath = argv.slice(1).find((a) => /\.(puml|plantuml|pu|txt)$/i.test(a));
+  const filePath = argv.slice(1).find((a) => /\.(puml|plantuml|iuml|pu|txt)$/i.test(a));
   if (filePath) sendFileToRenderer(filePath);
   if (mainWindow) {
     if (mainWindow.isMinimized()) mainWindow.restore();
@@ -649,7 +659,7 @@ app.whenReady().then(() => {
   setApplicationMenu();
 
   // Pick up a file path passed on the initial command line (Windows/Linux).
-  const argvPath = process.argv.slice(1).find((a) => /\.(puml|plantuml|pu|txt)$/i.test(a));
+  const argvPath = process.argv.slice(1).find((a) => /\.(puml|plantuml|iuml|pu|txt)$/i.test(a));
   if (argvPath) pendingFileOpen.push(argvPath);
 
   app.on('activate', () => {

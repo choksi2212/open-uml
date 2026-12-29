@@ -19,7 +19,7 @@ manual one-time setup; some are recurring per-release.
 - [x] Single-instance lock so double-clicking a second file in Windows
       forwards the path to the running window.
 - [x] macOS `open-file` event for double-clicked files.
-- [x] CI: lint + test + build on every tagged release.
+- [x] CI: lint + test + build on every tagged release (Windows, macOS, Debian/Ubuntu `.deb`).
 
 ---
 
@@ -73,6 +73,16 @@ Open on first launch. Notarization removes that friction but requires:
      notarize: true
    ```
 
+### Linux (Debian / Ubuntu `.deb`)
+
+The `.deb` package targets `amd64` (`x64`) Debian and Ubuntu systems. It requires no code signing; users install it with:
+
+```bash
+sudo apt install ./OpenUML-X.Y.Z-amd64.deb
+```
+
+`electron-updater` is disabled on Linux `.deb` installs (in-place auto-update requires an `apt` repository). Linux users check for updates via `Help → Check for Updates`, which opens the GitHub Releases page.
+
 ### Landing page
 
 A minimal landing page lives at `docs/landing/index.html`. Deploy it to
@@ -94,12 +104,13 @@ Apple's guidelines).
 2. Add a section to `CHANGELOG.md` describing the release.
 3. Commit on `dev`. Push. Open PR → `main`.
 4. Tag the merge commit: `git tag vX.Y.Z` then `git push --tags`.
-5. The release workflow builds Windows + macOS, runs tests, and
+5. The release workflow builds Windows + macOS + Linux (Debian/Ubuntu `.deb`), runs tests, and
    publishes the GitHub release with the installers attached.
 6. Verify:
    - Download the Windows installer on a clean VM — no SmartScreen
      warning if cert is in place.
    - Mount the macOS DMG — `java` is Mach-O (the existing CI check).
+   - Extract/install the `.deb` on Debian/Ubuntu — `java` is ELF (the existing CI check).
    - The release page links to the right assets.
 7. Edit the GitHub release notes if anything needs human context beyond
    the changelog extract.

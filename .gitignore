@@ -35,6 +35,10 @@ linter-debug.log*
 # OS
 Thumbs.db
 
+# Platform-specific JREs fetched at build time
+app/plantuml/jre-mac/
+app/plantuml/jre-linux/
+
 build.log
 dev.log
 preview.log
