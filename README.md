@@ -353,3 +353,7 @@ For larger changes, please open an issue first to discuss the approach. Test add
 ## License
 
 [MIT](LICENSE) © Open UML contributors.
+
+---
+
+Made by **Manas Choksi**.
